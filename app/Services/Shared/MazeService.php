@@ -1,134 +1,184 @@
 <?php
+
 namespace App\Services\Shared;
+
+use DomainException;
 
 class MazeService
 {
-    private array $maze;
+    private array $maze = [];
     private int $size;
     private array $entry = [];
     private array $exit = [];
-    private float $branchWeight;   // Вес ветвления (0-1): выше = больше развилок
-    private float $hallwayWeight;  // Вес длинных коридоров: выше = длиннее коридоры
-    
-    public function __construct(int $size, float $branchWeight, float $hallwayWeight) {
-        if ($size % 2 == 0) $size++;
-        $this->size = $size;
-        $this->branchWeight = $branchWeight;
-        $this->hallwayWeight = $hallwayWeight;
-        $this->maze = [];
+    private float $branchWeight;
+    private float $hallwayWeight;
+
+    // Направления: [dy, dx] — сначала изменение строки, потом столбца
+    private const DIRECTIONS = [
+        [-2, 0], // Вверх
+        [2, 0],  // Вниз
+        [0, -2], // Влево
+        [0, 2]   // Вправо
+    ];
+
+    public function __construct(int $size, float $branchWeight, float $hallwayWeight)
+    {
+        if ($size < 5) throw new DomainException('Maze size must be at least 5');
         
-        $this->steny();
+        // Делаем размер нечетным для корректной работы алгоритма
+        $this->size = ($size % 2 == 0) ? $size + 1 : $size;
+        
+        // Нормализуем веса для вероятностного выбора
+        $total = $branchWeight + $hallwayWeight;
+        $this->branchWeight = $total > 0 ? $branchWeight / $total : 0.5;
+        $this->hallwayWeight = $total > 0 ? $hallwayWeight / $total : 0.5;
+
+        $this->initializeWalls();
         $this->generateMazeGrowingTree();
-        $this->createEntryAndExit();
+        $this->createRandomEntryAndExit();
     }
-    
-    private function steny(): void {
-        for ($i = 0; $i < $this->size; $i++) {
-            for ($j = 0; $j < $this->size; $j++) {
-                $this->maze[$i][$j] = 1;
-            }
+
+    private function initializeWalls(): void
+    {
+        for ($y = 0; $y < $this->size; $y++) {
+            $this->maze[$y] = array_fill(0, $this->size, 1);
         }
     }
-    
-    private function generateMazeGrowingTree(): void {
-        $directions = [
-            [0, -2], [0, 2], [-2, 0], [2, 0]
-        ];
-        
-        $startX = 1 + 2 * rand(0, (int)(($this->size - 2) / 2));
-        $startY = 1 + 2 * rand(0, (int)(($this->size - 2) / 2));
-        
-        $this->maze[$startX][$startY] = 0;
-        
-        $active = [[$startX, $startY]];
-        
-        while (!empty($active)) {
-            $index = $this->selectActiveCell($active);
-            $current = $active[$index];
-            $x = $current[0];
-            $y = $current[1];
-            
-            $unvisitedNeighbors = [];
-            foreach ($directions as $dir) {
-                $nx = $x + $dir[0];
-                $ny = $y + $dir[1];
+
+    private function generateMazeGrowingTree(): void
+    {
+        // Выбираем случайную стартовую точку (только нечетные координаты внутри границ)
+        $startY = 1 + 2 * random_int(0, intdiv($this->size - 3, 2));
+        $startX = 1 + 2 * random_int(0, intdiv($this->size - 3, 2));
+
+        $this->maze[$startY][$startX] = 0;
+        $activeCells = [[$startY, $startX]];
+
+        while (!empty($activeCells)) {
+            $index = $this->selectActiveCellIndex($activeCells);
+            [$y, $x] = $activeCells[$index];
+
+            $neighbors = $this->getUnvisitedNeighbors($y, $x);
+
+            if (!empty($neighbors)) {
+                $chosen = $neighbors[array_rand($neighbors)];
+                [$ny, $nx, $wy, $wx] = $chosen;
+
+                // Пробиваем стену между клетками
+                $this->maze[$wy][$wx] = 0;
+                $this->maze[$ny][$nx] = 0;
                 
-                if ($nx > 0 && $nx < $this->size-1 && $ny > 0 && $ny < $this->size-1 && $this->maze[$nx][$ny] == 1) {
-                    $unvisitedNeighbors[] = [$nx, $ny, $dir[0]/2, $dir[1]/2];
-                }
-            }
-            
-            if (!empty($unvisitedNeighbors)) {
-                $randomIndex = array_rand($unvisitedNeighbors);
-                $neighbor = $unvisitedNeighbors[$randomIndex];
-                $nx = $neighbor[0];
-                $ny = $neighbor[1];
-                $wallX = $x + $neighbor[2];
-                $wallY = $y + $neighbor[3];
-                
-                $this->maze[$wallX][$wallY] = 0;
-                $this->maze[$nx][$ny] = 0;
-                
-                $active[] = [$nx, $ny];
+                $activeCells[] = [$ny, $nx];
             } else {
-                array_splice($active, $index, 1);
+                array_splice($activeCells, $index, 1);
             }
         }
         
-        $this->addDeadEnds();
+        $this->addRandomPassages();
     }
-    
-    private function selectActiveCell(array $active): int {
-        $rand = mt_rand() / mt_getrandmax();
-        
-        if ($rand < $this->branchWeight) {
-            return array_rand($active);
-        } else {
-            return count($active) - 1;
+
+    private function selectActiveCellIndex(array $activeCells): int
+    {
+        $count = count($activeCells);
+        if ($count === 1) return 0;
+
+        // Если branchWeight выше, чаще берем случайную ячейку (развилки)
+        // Если hallwayWeight выше, чаще берем последнюю добавленную (коридоры)
+        return (mt_rand() / mt_getrandmax() < $this->branchWeight) 
+            ? array_rand($activeCells) 
+            : $count - 1;
+    }
+
+    private function getUnvisitedNeighbors(int $y, int $x): array
+    {
+        $neighbors = [];
+        foreach (self::DIRECTIONS as [$dy, $dx]) {
+            $ny = $y + $dy;
+            $nx = $x + $dx;
+
+            // Проверка границ (оставляем рамку из стен толщиной 1 клетка)
+            if ($ny > 0 && $ny < $this->size - 1 && $nx > 0 && $nx < $this->size - 1) {
+                if ($this->maze[$ny][$nx] === 1) {
+                    // Координаты стены между текущей и соседней клеткой
+                    $wy = $y + intdiv($dy, 2);
+                    $wx = $x + intdiv($dx, 2);
+                    $neighbors[] = [$ny, $nx, $wy, $wx];
+                }
+            }
         }
+        return $neighbors;
     }
-    
-    private function addDeadEnds(): void {
-        $deadEndProbability = 0.15;
-        
-        for ($i = 2; $i < $this->size - 2; $i++) {
-            for ($j = 2; $j < $this->size - 2; $j++) {
-                if ($this->maze[$i][$j] == 1) {
-                    $passageCount = 0;
-                    $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
-                    
-                    foreach ($directions as $dir) {
-                        $ni = $i + $dir[0];
-                        $nj = $j + $dir[1];
-                        if ($ni >= 0 && $ni < $this->size && $nj >= 0 && $nj < $this->size && $this->maze[$ni][$nj] == 0) {
-                            $passageCount++;
-                        }
-                    }
-                    
-                    if ($passageCount == 3 && mt_rand(1, 100) <= $deadEndProbability * 100) {
-                        $this->maze[$i][$j] = 0;
-                    }
+
+    private function addRandomPassages(): void
+    {
+        // Добавляем немного "петель" для интереса (5% шанс пробить случайную стену)
+        for ($y = 2; $y < $this->size - 2; $y++) {
+            for ($x = 2; $x < $this->size - 2; $x++) {
+                if ($this->maze[$y][$x] === 1 && mt_rand() / mt_getrandmax() < 0.05) {
+                    $this->maze[$y][$x] = 0;
                 }
             }
         }
     }
-    
-    private function createEntryAndExit(): void {
-        $this->maze[0][1] = 0;
-        $this->entry = [0, 1];
-        $this->maze[$this->size - 1][$this->size - 2] = 0;
-        $this->exit = [$this->size - 1, $this->size - 2];
+
+    private function createRandomEntryAndExit(): void
+    {
+        // 0: Верх, 1: Право, 2: Низ, 3: Лево
+        $sideIn = random_int(0, 3);
+        $sideOut = ($sideIn + 2) % 4; // Противоположная сторона
+
+        $this->setBoundaryPoint($sideIn, 'entry');
+        $this->setBoundaryPoint($sideOut, 'exit');
     }
-    
-    public function getMaze(): array {
-        return $this->maze;
+
+    private function setBoundaryPoint(int $side, string $type): void
+    {
+        // Генерируем позицию на границе (только четные индексы для симметрии с лабиринтом)
+        $pos = 2 * random_int(1, intdiv($this->size - 3, 2));
+        
+        [$y, $x] = match($side) {
+            0 => [0, $pos],             // Верх
+            1 => [$pos, $this->size - 1], // Право
+            2 => [$this->size - 1, $pos], // Низ
+            3 => [$pos, 0],             // Лево
+        };
+
+        $this->maze[$y][$x] = 0;
+        
+        // Сохраняем в формате [Y, X], чтобы CreateRoomService не сломался
+        // (там сейчас entry[0] -> Y, entry[1] -> X)
+        $this->{$type} = [$y, $x];
+
+        $this->connectToInnerMaze($y, $x);
     }
-    
-    public function getEntry(): array {
-        return $this->entry;
+
+    private function connectToInnerMaze(int $y, int $x): void
+    {
+        // Проверяем, есть ли рядом уже открытый путь внутрь лабиринта
+        $directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+        foreach ($directions as [$dy, $dx]) {
+            $ny = $y + $dy;
+            $nx = $x + $dx;
+            if (isset($this->maze[$ny][$nx]) && $this->maze[$ny][$nx] === 0) {
+                return; // Уже соединено
+            }
+        }
+
+        // Если пути нет, принудительно пробиваем стену в сторону центра
+        $center = intdiv($this->size, 2);
+        $stepY = ($y < $center) ? 1 : -1;
+        $stepX = ($x < $center) ? 1 : -1;
+
+        if ($y === 0 || $y === $this->size - 1) {
+            $this->maze[$y + $stepY][$x] = 0;
+        } else {
+            $this->maze[$y][$x + $stepX] = 0;
+        }
     }
+
+    public function getMaze(): array { return $this->maze; }
     
-    public function getExit(): array {
-        return $this->exit;
-    }
+    // Возвращаем в формате [Y, X]
+    public function getEntry(): array { return $this->entry; }
+    public function getExit(): array { return $this->exit; }
 }
