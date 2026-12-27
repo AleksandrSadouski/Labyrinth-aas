@@ -49,9 +49,9 @@ class PvPMoveService
                 throw new DomainException('Theres a wall there', 409); 
             }
 
-        if (abs($player->x - $new_x) > self::MAX_MOVE_STEP || abs($player->y - $new_y) > self::MAX_MOVE_STEP)
+        if (abs($player->x - $new_x) + abs($player->y - $new_y) != self::MAX_MOVE_STEP)
             {
-                throw new DomainException('Incorrect: you can only move one cell', 409); 
+                throw new DomainException('Incorrect: you can only move one cell orthogonally', 409); 
             }
 
         $player->x = $new_x;
