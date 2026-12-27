@@ -12,7 +12,6 @@ class CodeboardResource extends JsonResource
         return ['code' => $this->code,
         'size' => $this->size,
         'branch_weight' => $this->branch_weight,
-        'hallway_weight' => $this->hallway_weight,
-        ];
+        'hallway_weight' => $this->hallway_weight,];
     }
 }

@@ -10,8 +10,7 @@ class LeaderboardResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        return [
-        'name' => $this->name,
+        return ['name' => $this->name,
         'pvp_rating' => $this->when(!empty($this->pvp_rating), $this->pvp_rating),
         'sp_rating' => $this->when(!empty($this->sp_rating), $this->sp_rating)];
     }
