@@ -23,6 +23,9 @@ class SPMoveService
 
     public function move(Profile $profile, Room $room, int $new_x, int $new_y): array
     {
+        $answer = null;
+
+        DB::transaction( function() use ($profile, $room, $new_x, $new_y, &$answer){
         $player = $profile->player;
 
         if($room->status != RoomStatus::Active)
@@ -45,17 +48,21 @@ class SPMoveService
         
         $player->save();
 
-        $answer = $this->spCheckResultService->checkResultMove($player, $room, $profile);
-        if($answer != null)
+        $check = $this->spCheckResultService->checkResultMove($player, $room, $profile);
+        if($check != null)
             {
-                return $answer;
+                $answer = $check;
             }
-
-        $this->changeOfTurn($room);  
-        $room->save();
-
-        return $answer = ['message' => 'Move made',
-        'room' => $room];
+            else
+                {
+                    $this->changeOfTurn($room);  
+                    $room->save();
+                    $answer = ['message' => 'Move made',
+                    'room' => $room];
+                }
+        });
+        
+        return $answer;
     }
 
     private function changeOfTurn(Room $room): void

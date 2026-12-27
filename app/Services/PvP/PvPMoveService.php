@@ -23,6 +23,9 @@ class PvPMoveService
 
     public function move(Profile $profile, Room $room, int $new_x, int $new_y): array
     {
+        $answer = null;
+
+        DB::transaction (function() use ($profile, $room, $new_x, $new_y, &$answer) {
         $player = $profile->player;
         $otherPlayer = $room->players->where('id', '!=', $player->id)->first();
 
@@ -56,17 +59,21 @@ class PvPMoveService
         
         $player->save();
 
-        $answer = $this->pvpCheckResultService->checkResultMove($player, $otherPlayer, $room, $profile);
-        if($answer != null)
+        $check = $this->pvpCheckResultService->checkResultMove($player, $otherPlayer, $room, $profile);
+        if($check != null)
             {
-                return $answer;
+                $answer = $check;
             }
+            else
+                {
+                    $this->changeOfTurn($player, $room);
+                    $room->save();
+                    $answer = ['message' => 'Move made',
+                    'room' => $room];
+                }
+        });
 
-        $this->changeOfTurn($player, $room);  
-        $room->save();
-
-        return $answer = ['message' => 'Move made',
-        'room' => $room];
+        return $answer;
     }
 
     private function changeOfTurn(Player $player, Room $room): void
