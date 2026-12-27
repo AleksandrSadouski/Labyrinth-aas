@@ -26,9 +26,9 @@ class MenuController extends Controller
 {
     private ProfileService $profileService;
     private LeaderboardService $leaderboardService;
-    private MenuLocator $menuLocator;
     private JoinRoomService $joinRoomService;
     private CodeboardService $codeboardService;
+    private CreateRoomService $createRoomService;
 
     public function __construct(
         ProfileService $profileService, 
