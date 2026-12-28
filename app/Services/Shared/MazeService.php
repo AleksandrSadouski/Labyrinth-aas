@@ -2,6 +2,8 @@
 
 namespace App\Services\Shared;
 
+use App\Enums\CellType;
+
 use DomainException;
 
 class MazeService
@@ -41,7 +43,7 @@ class MazeService
     private function initializeWalls(): void
     {
         for ($y = 0; $y < $this->size; $y++) {
-            $this->maze[$y] = array_fill(0, $this->size, 1);
+            $this->maze[$y] = array_fill(0, $this->size, CellType::Wall->value);
         }
     }
 
@@ -51,7 +53,7 @@ class MazeService
         $startY = 1 + 2 * random_int(0, intdiv($this->size - 3, 2));
         $startX = 1 + 2 * random_int(0, intdiv($this->size - 3, 2));
 
-        $this->maze[$startY][$startX] = 0;
+        $this->maze[$startY][$startX] = CellType::Passage->value;
         $activeCells = [[$startY, $startX]];
 
         while (!empty($activeCells)) {
@@ -65,8 +67,8 @@ class MazeService
                 [$ny, $nx, $wy, $wx] = $chosen;
 
                 // Пробиваем стену между клетками
-                $this->maze[$wy][$wx] = 0;
-                $this->maze[$ny][$nx] = 0;
+                $this->maze[$wy][$wx] = CellType::Passage->value;
+                $this->maze[$ny][$nx] = CellType::Passage->value;
                 
                 $activeCells[] = [$ny, $nx];
             } else {
@@ -98,7 +100,7 @@ class MazeService
 
             // Проверка границ (оставляем рамку из стен толщиной 1 клетка)
             if ($ny > 0 && $ny < $this->size - 1 && $nx > 0 && $nx < $this->size - 1) {
-                if ($this->maze[$ny][$nx] === 1) {
+                if ($this->maze[$ny][$nx] === CellType::Wall->value) {
                     // Координаты стены между текущей и соседней клеткой
                     $wy = $y + intdiv($dy, 2);
                     $wx = $x + intdiv($dx, 2);
@@ -114,8 +116,8 @@ class MazeService
         // Добавляем немного "петель" для интереса (5% шанс пробить случайную стену)
         for ($y = 2; $y < $this->size - 2; $y++) {
             for ($x = 2; $x < $this->size - 2; $x++) {
-                if ($this->maze[$y][$x] === 1 && mt_rand() / mt_getrandmax() < 0.05) {
-                    $this->maze[$y][$x] = 0;
+                if ($this->maze[$y][$x] === CellType::Wall->value && mt_rand() / mt_getrandmax() < 0.05) {
+                    $this->maze[$y][$x] = CellType::Passage->value;
                 }
             }
         }
@@ -143,10 +145,12 @@ class MazeService
             3 => [$pos, 0],             // Лево
         };
 
-        $this->maze[$y][$x] = 0;
+       if ($type === 'entry')
+        { 
+            $this->maze[$y][$x] = CellType::Entry->value;
+        }
+        elseif ($type === 'exit') $this->maze[$y][$x] = CellType::Exit->value;
         
-        // Сохраняем в формате [Y, X], чтобы CreateRoomService не сломался
-        // (там сейчас entry[0] -> Y, entry[1] -> X)
         $this->{$type} = [$y, $x];
 
         $this->connectToInnerMaze($y, $x);
@@ -159,7 +163,7 @@ class MazeService
         foreach ($directions as [$dy, $dx]) {
             $ny = $y + $dy;
             $nx = $x + $dx;
-            if (isset($this->maze[$ny][$nx]) && $this->maze[$ny][$nx] === 0) {
+            if (isset($this->maze[$ny][$nx]) && $this->maze[$ny][$nx] === CellType::Passage->value) {
                 return; // Уже соединено
             }
         }
@@ -170,9 +174,9 @@ class MazeService
         $stepX = ($x < $center) ? 1 : -1;
 
         if ($y === 0 || $y === $this->size - 1) {
-            $this->maze[$y + $stepY][$x] = 0;
+            $this->maze[$y + $stepY][$x] = CellType::Passage->value;
         } else {
-            $this->maze[$y][$x + $stepX] = 0;
+            $this->maze[$y][$x + $stepX] = CellType::Passage->value;
         }
     }
 

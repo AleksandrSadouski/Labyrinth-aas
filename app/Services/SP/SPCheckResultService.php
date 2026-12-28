@@ -6,6 +6,7 @@ use App\Models\Room;
 use App\Models\Profile;
 use App\Services\SP\SPUpdateStatsService;
 use App\Enums\RoomStatus;
+use App\Enums\CellType;
 
 class SPCheckResultService
 {
@@ -18,7 +19,7 @@ class SPCheckResultService
 
     public function checkResultMove(Player $player, Room $room, Profile $profile): array
     {
-        if($player->y == $room->exit_y && $player->x == $room->exit_x)
+        if($room->maze[$player->y][$player->x] == CellType::Exit->value)
             {
                 $this->spUpdateStatsService->updateStats($room, $profile);
 

@@ -16,10 +16,6 @@ return new class extends Migration
             $table->integer('size');
             $table->float('branch_weight');
             $table->float('hallway_weight');
-            $table->integer('entry_x');
-            $table->integer('entry_y');
-            $table->integer('exit_x');
-            $table->integer('exit_y');
             $table->integer('current_turn')->default(1);
             $table->integer('turn_total')->default(0);
             $table->string('status')->default('waiting');

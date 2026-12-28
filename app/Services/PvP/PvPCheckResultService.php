@@ -7,6 +7,7 @@ use App\Models\Profile;
 use App\Services\PvP\PvPUpdateStatsService;
 use App\Services\PvP\PvPGameHistoryService;
 use App\Enums\RoomStatus;
+use App\Enums\CellType;
 
 class PvPCheckResultService
 {
@@ -21,7 +22,7 @@ class PvPCheckResultService
 
     public function checkResultMove(Player $player, Player $otherPlayer, Room $room, Profile $profile): array
     {
-        if($player->y == $room->exit_y && $player->x == $room->exit_x)
+        if($room->maze[$player->y][$player->x] == CellType::Exit->value)
             {
                 if($player->player_order == 2 && $room->status != RoomStatus::First_finished)
                     {

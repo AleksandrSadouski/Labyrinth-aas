@@ -49,19 +49,14 @@ class CreateRoomService
         $maze = new MazeService($room->size, $room->branch_weight, $room->hallway_weight);
         $room->maze = $maze->getMaze();
         $room->code = $this->codeGeneratorService->generate();
-        $entry = $maze->getEntry();
-        $room->entry_x = $entry[1];
-        $room->entry_y = $entry[0];
-        $exit = $maze->getExit();
-        $room->exit_x = $exit[1];
-        $room->exit_y = $exit[0];
         $room->save();
 
         $player = new Player();
         $player->profile_id = $profile->id;
         $player->player_order = 1;
-        $player->x = $room->entry_x;
-        $player->y = $room->entry_y;
+        $entry = $maze->getEntry();
+        $player->x = $entry[1];
+        $player->y = $entry[0];
         $player->room_id = $room->id;
         $player->save();
 

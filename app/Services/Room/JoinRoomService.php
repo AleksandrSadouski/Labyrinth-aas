@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Services\Room\CreateRoomService;
 use App\Enums\RoomStatus;
 use App\Enums\RoomType;
+use App\Enums\CellType;
 
 use DomainException;
 
@@ -71,8 +72,9 @@ class JoinRoomService
         $player->profile_id = $profile->id;
         $player->room_id = $room->id;
         $player->player_order = 2;
-        $player->x = $room->entry_x;
-        $player->y = $room->entry_y;
+        $entry = $this->getEntry($room->maze);
+        $player->x = $entry[1];
+        $player->y = $entry[0];
         $player->save();
 
         $room->status = RoomStatus::Active;
@@ -82,5 +84,15 @@ class JoinRoomService
         });
 
         return $room;
+    }
+
+    private function getEntry(array $maze): array
+    {
+        foreach($maze as $y => $row)
+            foreach($row as $x => $cell)
+                if($cell == CellType::Entry->value)
+                    return [$y, $x];
+        
+        throw new DomainException('Entry not found in maze', 500);
     }
 }

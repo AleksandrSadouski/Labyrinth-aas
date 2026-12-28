@@ -7,6 +7,7 @@ use App\Models\Profile;
 use App\Services\SP\SPCheckResultService;
 use Illuminate\Support\Facades\DB;
 use App\Enums\RoomStatus;
+use App\Enums\CellType;
 
 use DomainException;
 
@@ -32,8 +33,13 @@ class SPMoveService
             {
                 throw new DomainException('Game is not active', 409);
             }
-
-        if ($room->maze[$new_y][$new_x] != 0)
+        
+        if ($room->maze[$new_y][$new_x] == CellType::Entry->value)
+            {
+                throw new DomainException('Theres a entry there', 409); 
+            }
+        
+        if ($room->maze[$new_y][$new_x] == CellType::Wall->value)
             {
                 throw new DomainException('Theres a wall there', 409); 
             }
