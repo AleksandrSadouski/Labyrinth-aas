@@ -14,6 +14,7 @@ class PlayerResource extends JsonResource
         'x' => $this->x,
         'y' => $this->y,
         'finished' => $this->finished,
+        'is_bot' => $this->is_bot,
         'messages' => MessageResource::collection($this->whenLoaded('messages'))];
     }
 }

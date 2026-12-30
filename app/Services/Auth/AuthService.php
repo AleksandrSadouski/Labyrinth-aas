@@ -11,6 +11,10 @@ class AuthService
 {
     public function login(string $name, string $password): array
     {
+        if ($name == 'SYSTEM_BOT')
+            {
+                throw new DomainException('Its a system login', 401);
+            }
         $profile = Profile::with(['player', 'gameHistories'])->where('name', $name)->first();
         if (!$profile || !Hash::check($password, $profile->password))
             {
@@ -24,6 +28,10 @@ class AuthService
 
     public function register(string $name, string $password): array
     {
+        if ($name == 'SYSTEM_BOT')
+            {
+                throw new DomainException('Its a system login', 401);
+            }
         $profile = new Profile();
         $profile->name = $name;
         $profile->password = Hash::make($password);

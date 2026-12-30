@@ -15,6 +15,7 @@ return new class extends Migration
             $table->integer('player_order');
             $table->integer('x');
             $table->integer('y');
+            $table->boolean('is_bot')->default(false);
             $table->boolean('finished')->default(false);
             $table->timestamps();
         });

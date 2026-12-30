@@ -82,6 +82,10 @@ class ProfileService
         $profile->pvp_win_total = 0;
         $profile->pvp_draw_total = 0;
         $profile->pvp_lose_total = 0;
+        $profile->pve_game_total = 0;
+        $profile->pve_win_total = 0;
+        $profile->pve_draw_total = 0;
+        $profile->pve_lose_total = 0;
         $profile->sp_game_completed = 0;
         $profile->gameHistories()->delete();
         $profile->save();

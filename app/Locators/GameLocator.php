@@ -7,6 +7,8 @@ use App\Models\Profile;
 use App\Models\Room;
 use App\Services\PvP\PvPMoveService;
 use App\Services\PvP\PvPGameLeaveService;
+use App\Services\PvE\PvEMoveService;
+use App\Services\PvE\PvEGameLeaveService;
 use App\Services\SP\SPMoveService;
 use App\Services\SP\SPGameLeaveService;
 use App\Services\Room\CodeboardService;
@@ -20,19 +22,25 @@ class GameLocator
     private PvPGameLeaveService $pvpGameLeaveService;
     private SPGameLeaveService $spGameLeaveService;
     private CodeboardService $codeboardService;
+    private PvEMoveService $pveMoveService;
+    private PvEGameLeaveService $pveGameLeaveService;
 
     public function __construct(
         PvPMoveService $pvpMoveService,
         SPMoveService $spMoveService,
         PvPGameLeaveService $pvpGameLeaveService,
         SPGameLeaveService $spGameLeaveService,
-        CodeboardService $codeboardService
+        CodeboardService $codeboardService,
+        PvEMoveService $pveMoveService,
+        PvEGameLeaveService $pveGameLeaveService
     ) {
         $this->pvpMoveService = $pvpMoveService;
         $this->spMoveService = $spMoveService;
         $this->pvpGameLeaveService = $pvpGameLeaveService;
         $this->spGameLeaveService = $spGameLeaveService;
         $this->codeboardService = $codeboardService;
+        $this->pveMoveService = $pveMoveService;
+        $this->pveGameLeaveService = $pveGameLeaveService;
     }
 
     public function move(Profile $profile, string $code, int $new_x, int $new_y): array
@@ -46,6 +54,8 @@ class GameLocator
                 return $this->pvpMoveService->move($profile, $room, $new_x, $new_y);
             case RoomType::SP:
                 return $this->spMoveService->move($profile, $room, $new_x, $new_y);
+            case RoomType::PvE:
+                return $this->pveMoveService->move($profile, $room, $new_x, $new_y);
         }
     }
 
@@ -60,6 +70,8 @@ class GameLocator
                 return $this->pvpGameLeaveService->exit($profile, $room);
             case RoomType::SP:
                 return $this->spGameLeaveService->exit($room);
+            case RoomType::PvE:
+                return $this->pveGameLeaveService->exit($room);
         }
     }
 
@@ -75,6 +87,8 @@ class GameLocator
                 return;
             case RoomType::SP:
                 throw new DomainException('Impossible: SP cannot be cancelled', 409);
+            case RoomType::PvE:
+                throw new DomainException('Impossible: PvE cannot be cancelled', 409);
         }
     }
 
@@ -90,6 +104,8 @@ class GameLocator
                 throw new DomainException('Impossible: PvPPublic cannot be toggled', 409);
             case RoomType::SP:
                 throw new DomainException('Impossible: SP cannot be toggled', 409);
+            case RoomType::PvE:
+                throw new DomainException('Impossible: PvE cannot be toggled', 409);
         }
     }
 

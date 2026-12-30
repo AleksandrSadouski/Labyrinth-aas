@@ -21,14 +21,16 @@ class CreateRoomService
         $this->codeGeneratorService = $codeGeneratorService;
     }
 
-    public function create(Profile $profile, RoomType $room_type, int $size, float $branch_weight, float $hallway_weight): Room
+    public function create(Profile $profile, RoomType $room_type, int $size, 
+    float $branch_weight, float $hallway_weight): Room
     {
         if ($profile->player != null && $profile->player->room_id != null)
             {
                 throw new DomainException('Player in other room', 409);
             }
 
-        $room = $this->setupRoomAndPlayerforCreate($profile, $room_type, $size, $branch_weight, $hallway_weight);
+        $room = $this->setupRoomAndPlayerforCreate($profile, $room_type, $size, 
+        $branch_weight, $hallway_weight);
 
         return $room;
     }
@@ -37,9 +39,10 @@ class CreateRoomService
     {
         $room = new Room();
 
-        DB::transaction(function () use ($profile, $room_type, $size, $branch_weight, $hallway_weight, $room) {
+        DB::transaction(function () use ($profile, $room_type, $size, 
+        $branch_weight, $hallway_weight, $room) {
         $room->room_type = $room_type;
-        if ($room->room_type == RoomType::SP)
+        if ($room->room_type == RoomType::SP || $room->room_type == RoomType::PvE)
             {
                 $room->status = RoomStatus::Active;
             }
@@ -59,6 +62,24 @@ class CreateRoomService
         $player->y = $entry[0];
         $player->room_id = $room->id;
         $player->save();
+
+        if ($room->room_type == RoomType::PvE)
+            {
+                $bot_profile = Profile::where('name', 'SYSTEM_BOT')->first();
+                    if (!$bot_profile)
+                    {
+                        throw new DomainException('System bot not found', 404);
+                    }
+                $bot = new Player();
+                $bot->profile_id = $bot_profile->id;
+                $bot->player_order = 2;
+                $entry = $maze->getEntry();
+                $bot->x = $entry[1];
+                $bot->y = $entry[0];
+                $bot->room_id = $room->id;
+                $bot->is_bot = true;
+                $bot->save();
+            }
 
         $room->load('players');
         });

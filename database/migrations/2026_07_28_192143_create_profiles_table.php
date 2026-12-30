@@ -19,6 +19,10 @@ return new class extends Migration
             $table->integer('pvp_draw_total')->default(0);
             $table->integer('pvp_lose_total')->default(0);
             $table->integer('sp_game_completed')->default(0);
+            $table->integer('pve_game_total')->default(0);
+            $table->integer('pve_win_total')->default(0);
+            $table->integer('pve_draw_total')->default(0);
+            $table->integer('pve_lose_total')->default(0);
             $table->timestamps();
         });
     }
