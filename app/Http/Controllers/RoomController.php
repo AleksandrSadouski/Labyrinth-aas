@@ -26,8 +26,8 @@ class RoomController extends Controller
 
     public function createRoom(CreateRoomRequest $request)
     {
-        $room = $this->createRoomService->create($request->user(), $request->getRoomType(), $request->input('size'),
-        $request->input('branch_weight'), $request->input('hallway_weight'));
+        $room = $this->createRoomService->create($request->user(), $request->input('room_type'), 
+        $request->input('size'), $request->input('branch_weight'), $request->input('hallway_weight'));
 
         return response()->json(['status' => 'success',
         'message' => 'Successful creation room',
@@ -36,7 +36,7 @@ class RoomController extends Controller
 
     public function joinRoom(JoinRoomRequest $request)
     {
-        $room = $this->joinRoomService->join($request->user(), $request->getRoomType(), 
+        $room = $this->joinRoomService->join($request->user(), $request->input('room_type'), 
         $request->input('code'));
         return response()->json(['status' => 'success',
         'message' => 'Successful connection',

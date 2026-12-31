@@ -41,7 +41,7 @@ class PvPGameLeaveService
 
     public function cancel(Room $room): void
     {      
-        if($room->status != RoomStatus::Waiting)
+        if($room->status != RoomStatus::Waiting->value)
             {
                 throw new DomainException('Cant cancel: game has already begun', 409);
             }

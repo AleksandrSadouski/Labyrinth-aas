@@ -24,13 +24,4 @@ class JoinRoomRequest extends FormRequest
         
         return $rules;
     }
-
-    public function getRoomType(): RoomType
-    {
-        return match ($this->validated('room_type'))
-        {
-            'pvplocal' => RoomType::PvPLocal,
-            'pvppublic' => RoomType::PvPPublic,
-        };
-    }
 }

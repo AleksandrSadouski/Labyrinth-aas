@@ -29,7 +29,7 @@ class SPMoveService
         DB::transaction( function() use ($profile, $room, $new_x, $new_y, &$answer){
         $player = $profile->player;
 
-        if($room->status != RoomStatus::Active)
+        if($room->status != RoomStatus::Active->value)
             {
                 throw new DomainException('Game is not active', 409);
             }

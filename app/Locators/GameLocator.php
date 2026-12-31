@@ -49,12 +49,12 @@ class GameLocator
 
         switch($room->room_type)
         {
-            case RoomType::PvPLocal:
-            case RoomType::PvPPublic:
+            case RoomType::PvPLocal->value:
+            case RoomType::PvPPublic->value:
                 return $this->pvpMoveService->move($profile, $room, $new_x, $new_y);
-            case RoomType::SP:
+            case RoomType::SP->value:
                 return $this->spMoveService->move($profile, $room, $new_x, $new_y);
-            case RoomType::PvE:
+            case RoomType::PvE->value:
                 return $this->pveMoveService->move($profile, $room, $new_x, $new_y);
         }
     }
@@ -65,12 +65,12 @@ class GameLocator
 
         switch($room->room_type)
         {
-            case RoomType::PvPLocal:
-            case RoomType::PvPPublic:
+            case RoomType::PvPLocal->value:
+            case RoomType::PvPPublic->value:
                 return $this->pvpGameLeaveService->exit($profile, $room);
-            case RoomType::SP:
+            case RoomType::SP->value:
                 return $this->spGameLeaveService->exit($room);
-            case RoomType::PvE:
+            case RoomType::PvE->value:
                 return $this->pveGameLeaveService->exit($room);
         }
     }
@@ -81,13 +81,13 @@ class GameLocator
 
         switch($room->room_type)
         {
-            case RoomType::PvPLocal:
-            case RoomType::PvPPublic:
+            case RoomType::PvPLocal->value:
+            case RoomType::PvPPublic->value:
                 $this->pvpGameLeaveService->cancel($room);
                 return;
-            case RoomType::SP:
+            case RoomType::SP->value:
                 throw new DomainException('Impossible: SP cannot be cancelled', 409);
-            case RoomType::PvE:
+            case RoomType::PvE->value:
                 throw new DomainException('Impossible: PvE cannot be cancelled', 409);
         }
     }
@@ -98,13 +98,13 @@ class GameLocator
 
         switch($room->room_type)
         {
-            case RoomType::PvPLocal:
+            case RoomType::PvPLocal->value:
                 return $this->codeboardService->toggleCodeboard($room);
-            case RoomType::PvPPublic:
+            case RoomType::PvPPublic->value:
                 throw new DomainException('Impossible: PvPPublic cannot be toggled', 409);
-            case RoomType::SP:
+            case RoomType::SP->value:
                 throw new DomainException('Impossible: SP cannot be toggled', 409);
-            case RoomType::PvE:
+            case RoomType::PvE->value:
                 throw new DomainException('Impossible: PvE cannot be toggled', 409);
         }
     }

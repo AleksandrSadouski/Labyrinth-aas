@@ -34,7 +34,7 @@ class PvEMoveService
         $player = $profile->player;
         $bot = $room->players->where('player_order', 2)->first();
 
-        if($room->status != RoomStatus::Active)
+        if($room->status != RoomStatus::Active->value)
             {
                 throw new DomainException('Game is not active', 409);
             }

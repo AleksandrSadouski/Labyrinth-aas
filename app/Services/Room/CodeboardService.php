@@ -20,7 +20,7 @@ class CodeboardService
 
     public function toggleCodeboard(Room $room): Room
     {
-        if($room->status != RoomStatus::Waiting)
+        if($room->status != RoomStatus::Waiting->value)
             {
                 throw new DomainException('Room is not waiting status', 409);
             }

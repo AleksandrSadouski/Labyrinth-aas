@@ -49,7 +49,7 @@ class PvPUpdateStatsService
 
     public function updateRoom(string $key, Player $player, Room $room): void
     {
-        $room->status = RoomStatus::Finished;
+        $room->status = RoomStatus::Finished->value;
         $room->current_turn = 0;
 
         if($key == 'draw')

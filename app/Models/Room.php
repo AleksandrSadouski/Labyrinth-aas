@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Enums\RoomStatus;
-use App\Enums\RoomType;
 
 class Room extends Model
 {
@@ -13,9 +11,7 @@ class Room extends Model
 
     protected $fillable = ['code', 'maze', 'size', 'branch_weight', 'hallway_weight'];
 
-    protected $casts = ['maze' => 'array',
-    'status' => RoomStatus::class,
-    'room_type' => RoomType::class];
+    protected $casts = ['maze' => 'array'];
 
     public function players()
     {

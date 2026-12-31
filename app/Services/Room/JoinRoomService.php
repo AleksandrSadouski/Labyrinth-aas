@@ -21,7 +21,7 @@ class JoinRoomService
         $this->createRoomService = $createRoomService;
     }
 
-    public function join(Profile $profile, RoomType $room_type, ?string $code = null): Room
+    public function join(Profile $profile, string $room_type, ?string $code = null): Room
     {
         if ($profile->player != null && $profile->player->room_id != null)
             {
@@ -30,12 +30,12 @@ class JoinRoomService
 
         $room = $this->selectRoomType($profile, $room_type, $code);
 
-        if (!$room && $room_type == RoomType::PvPPublic)
+        if (!$room && $room_type == RoomType::PvPPublic->value)
             {
                 return $this->createRoomService->create($profile, $room_type, 
                 random_int(11, 101), random_int(0, 10)/10, random_int(0, 10)/10);
             }
-        if (!$room && $room_type != RoomType::PvPPublic)
+        if (!$room && $room_type != RoomType::PvPPublic->value)
             {
                 throw new DomainException('Room not found', 404);
             }
@@ -49,17 +49,18 @@ class JoinRoomService
         return $room;
     }
 
-    private function selectRoomType(Profile $profile, RoomType $room_type, ?string $code = null): Room
+    private function selectRoomType(Profile $profile, string $room_type, ?string $code = null): Room
     {      
-        if ($room_type == RoomType::PvPLocal)
+        if ($room_type == RoomType::PvPLocal->value)
             {
                 $room = Room::with('players')->where('code', $code)
-                ->where('room_type', RoomType::PvPLocal)->where('status', RoomStatus::Waiting)->first();
+                ->where('room_type', RoomType::PvPLocal->value)
+                ->where('status', RoomStatus::Waiting->value)->first();
             }
-        elseif ($room_type == RoomType::PvPPublic && $code == null)
+        elseif ($room_type == RoomType::PvPPublic->value && $code == null)
             {
-                $room = Room::with('players')->where('room_type', RoomType::PvPPublic)
-                ->where('status', RoomStatus::Waiting)
+                $room = Room::with('players')->where('room_type', RoomType::PvPPublic->value)
+                ->where('status', RoomStatus::Waiting->value)
                 ->inRandomOrder()->first();
             }
         return $room;
@@ -77,7 +78,7 @@ class JoinRoomService
         $player->y = $entry[0];
         $player->save();
 
-        $room->status = RoomStatus::Active;
+        $room->status = RoomStatus::Active->value;
         $room->is_on_codeboard = false;
         $room->save();
         $room->load('players');

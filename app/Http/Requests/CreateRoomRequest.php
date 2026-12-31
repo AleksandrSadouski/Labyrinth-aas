@@ -20,14 +20,4 @@ class CreateRoomRequest extends FormRequest
         'branch_weight' => 'required|numeric|min:0|max:1',
         'hallway_weight' => 'required|numeric|min:0|max:1'];
     }
-
-    public function getRoomType(): RoomType
-    {
-        return match ($this->validated('room_type'))
-        {
-            'pvplocal' => RoomType::PvPLocal,
-            'sp' => RoomType::SP,
-            'pve' => RoomType::PvE,
-        };
-    }
 }

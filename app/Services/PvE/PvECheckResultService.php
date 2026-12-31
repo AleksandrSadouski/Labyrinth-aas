@@ -21,13 +21,13 @@ class PvECheckResultService
     {
         if($room->maze[$player->y][$player->x] == CellType::Exit->value && $room->current_turn == 1)
             {
-                $room->status = RoomStatus::First_finished;
+                $room->status = RoomStatus::First_finished->value;
                 $room->save();
                 return null;
             }
         
         elseif ($room->maze[$bot->y][$bot->x] != CellType::Exit->value
-        && $room->status == RoomStatus::First_finished && $room->current_turn == 2)
+        && $room->status == RoomStatus::First_finished->value && $room->current_turn == 2)
             {
                 $this->pveUpdateStatsService->updateStats('win', $player, $room, $profilePlayer);
 
@@ -36,7 +36,7 @@ class PvECheckResultService
             }
 
         elseif ($room->maze[$bot->y][$bot->x] == CellType::Exit->value 
-        && $room->status == RoomStatus::First_finished && $room->current_turn == 2)
+        && $room->status == RoomStatus::First_finished->value && $room->current_turn == 2)
             {
                 $this->pveUpdateStatsService->updateStats('draw', $player, $room, $profilePlayer);
 
@@ -44,7 +44,7 @@ class PvECheckResultService
                 'room' => $room];
             }
         elseif($room->maze[$bot->y][$bot->x] == CellType::Exit->value 
-        && $room->status != RoomStatus::First_finished && $room->current_turn == 2)
+        && $room->status != RoomStatus::First_finished->value && $room->current_turn == 2)
             {
                 $this->pveUpdateStatsService->updateStats('lose', $player, $room, $profilePlayer);
                 
@@ -56,7 +56,8 @@ class PvECheckResultService
 
     public function checkResultExit(Player $player, Room $room, Profile $profilePlayer): void
     {
-        if($room->status == RoomStatus::Active || $room->status == RoomStatus::First_finished)
+        if($room->status == RoomStatus::Active->value || 
+        $room->status == RoomStatus::First_finished->value)
             {
                 $this->pveUpdateStatsService->updateStats('lose', $player, $room, $profilePlayer);
             }

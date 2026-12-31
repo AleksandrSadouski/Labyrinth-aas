@@ -31,7 +31,7 @@ class SPUpdateStatsService
 
     public function updateRoom(Room $room): void
     {
-        $room->status = RoomStatus::Finished;
+        $room->status = RoomStatus::Finished->value;
         $room->current_turn = 0;
     }
 
