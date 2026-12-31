@@ -72,7 +72,7 @@ class JoinRoomService
         $player = new Player();
         $player->profile_id = $profile->id;
         $player->room_id = $room->id;
-        $player->player_order = 2;
+        $player->order = 2;
         $entry = $this->getEntry($room->maze);
         $player->x = $entry[1];
         $player->y = $entry[0];

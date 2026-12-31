@@ -32,14 +32,14 @@ class PvEMoveService
 
         DB::transaction (function() use ($profile, $room, $new_x, $new_y, &$answer) {
         $player = $profile->player;
-        $bot = $room->players->where('player_order', 2)->first();
+        $bot = $room->players->where('order', 2)->first();
 
         if($room->status != RoomStatus::Active->value)
             {
                 throw new DomainException('Game is not active', 409);
             }
 
-        if ($player->player_order != $room->current_turn)
+        if ($player->order != $room->current_turn)
             {
                 throw new DomainException('Its not your move now', 409); 
             }
@@ -89,7 +89,7 @@ class PvEMoveService
 
     private function changeOfTurn(Player $player, Room $room): void
     {
-        if($player->player_order == 1)
+        if($player->order == 1)
             {
                 $room->current_turn = 2;
             }

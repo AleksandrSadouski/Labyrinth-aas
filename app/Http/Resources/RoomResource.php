@@ -19,8 +19,6 @@ class RoomResource extends JsonResource
         'current_turn' => $this->current_turn,
         'turn_total' => $this->turn_total,
         'status' => $this->status,
-        'winner_order' => $this->winner_order,
-        'draw' => $this->draw,
         'is_on_codeboard' => $this->is_on_codeboard,
         'players' => PlayerResource::collection($this->whenLoaded('players'))];
     }

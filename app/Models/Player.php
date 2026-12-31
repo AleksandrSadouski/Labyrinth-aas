@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Player extends Model
 {
-    protected $fillable = ['player_order', 'x', 'y', 'is_bot'];
+    protected $fillable = ['order', 'x', 'y', 'is_bot'];
 
     public function room()
     {

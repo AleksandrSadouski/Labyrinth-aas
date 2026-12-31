@@ -51,10 +51,6 @@ class PvPUpdateStatsService
     {
         $room->status = RoomStatus::Finished->value;
         $room->current_turn = 0;
-
-        if($key == 'draw')
-        {$room->draw = true;}
-        else $room->winner_order = $player->player_order;
     }
 
     public function updateWinner(Profile $profileWinner, int $ratingLoser): void

@@ -26,14 +26,14 @@ class PvEBotService
     {
         $answer = null;
 
-        $bot = $room->players->where('player_order', 2)->first();
+        $bot = $room->players->where('order', 2)->first();
         $step = $this->getStep($room->maze, $bot);
         $new_x = $step[1];
         $new_y = $step[0];
 
         DB::transaction (function() use ($room, $new_x, $new_y, &$answer) {
 
-        $player = $room->players->where('player_order', 1)->first();
+        $player = $room->players->where('order', 1)->first();
 
         if($room->status != RoomStatus::Active->value)
             {
@@ -45,7 +45,7 @@ class PvEBotService
                 throw new DomainException('Not bot', 409);
             }
 
-        if ($bot->player_order != $room->current_turn)
+        if ($bot->order != $room->current_turn)
             {
                 throw new DomainException('Its not your move now', 409); 
             }
@@ -79,7 +79,7 @@ class PvEBotService
 
     private function changeOfTurn(Player $player, Room $room): void
     {
-        if($player->player_order == 1)
+        if($player->order == 1)
             {
                 $room->current_turn = 2;
             }

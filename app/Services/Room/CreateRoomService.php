@@ -56,7 +56,7 @@ class CreateRoomService
 
         $player = new Player();
         $player->profile_id = $profile->id;
-        $player->player_order = 1;
+        $player->order = 1;
         $entry = $maze->getEntry();
         $player->x = $entry[1];
         $player->y = $entry[0];
@@ -72,7 +72,7 @@ class CreateRoomService
                     }
                 $bot = new Player();
                 $bot->profile_id = $bot_profile->id;
-                $bot->player_order = 2;
+                $bot->order = 2;
                 $entry = $maze->getEntry();
                 $bot->x = $entry[1];
                 $bot->y = $entry[0];

@@ -10,21 +10,21 @@ use App\Enums\RoomStatus;
 class PvEUpdateStatsService
 {
 
-    public function updateStats(string $key, Player $player, Room $room, Profile $profile): void
+    public function updateStats(string $key, Room $room, Profile $profile): void
     {
         DB::transaction(function () use ($key, $player, $room, $profile) {
         switch($key)
         {
             case 'win':
-                $this->updateRoom($key, $player, $room);
+                $this->updateRoom($room);
                 $this->updateWinner($profile);
             break;
             case 'lose':
-                $this->updateRoom($key, $player, $room);
+                $this->updateRoom($room);
                 $this->updateLoser($profile);
             break;
             case 'draw':
-                $this->updateRoom($key, $player, $room);
+                $this->updateRoom($room);
                 $this->updateDrawer($profile);
             break;
             default:
@@ -36,14 +36,10 @@ class PvEUpdateStatsService
         });
     }
 
-    public function updateRoom(string $key, Player $player, Room $room): void
+    public function updateRoom(Room $room): void
     {
         $room->status = RoomStatus::Finished->value;
         $room->current_turn = 0;
-
-        if($key == 'draw')
-        {$room->draw = true;}
-
     }
 
     public function updateWinner(Profile $profileWinner): void

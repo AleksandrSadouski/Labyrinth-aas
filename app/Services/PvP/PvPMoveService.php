@@ -35,7 +35,7 @@ class PvPMoveService
                 throw new DomainException('Game is not active', 409);
             }
 
-        if ($player->player_order != $room->current_turn)
+        if ($player->order != $room->current_turn)
             {
                 throw new DomainException('Its not your move now', 409); 
             }
@@ -84,7 +84,7 @@ class PvPMoveService
 
     private function changeOfTurn(Player $player, Room $room): void
     {
-        if($player->player_order == 1)
+        if($player->order == 1)
             {
                 $room->current_turn = 2;
             }

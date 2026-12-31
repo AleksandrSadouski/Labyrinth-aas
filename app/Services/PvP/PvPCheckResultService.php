@@ -24,7 +24,7 @@ class PvPCheckResultService
     {
         if($room->maze[$player->y][$player->x] == CellType::Exit->value)
             {
-                if($player->player_order == 2 && $room->status != RoomStatus::First_finished->value)
+                if($player->order == 2 && $room->status != RoomStatus::First_finished->value)
                     {
                 $this->pvpUpdateStatsService->updateStats('win', $player, $otherPlayer, $room, $profile);
                 $this->pvpGameHistoryService->createHistory('win', $profile, $otherPlayer->profile);
@@ -34,7 +34,7 @@ class PvPCheckResultService
                 'room' => $room];
                     }
 
-                elseif($player->player_order == 2 && $room->status == RoomStatus::First_finished->value)
+                elseif($player->order == 2 && $room->status == RoomStatus::First_finished->value)
                     {
                 $this->pvpUpdateStatsService->updateStats('draw', $player, $otherPlayer, $room, $profile);
                 $this->pvpGameHistoryService->createHistory('draw', $profile, $otherPlayer->profile);
@@ -44,14 +44,14 @@ class PvPCheckResultService
                 'room' => $room];
                 }
 
-                elseif($player->player_order == 1)
+                elseif($player->order == 1)
                     {
                         $room->status = RoomStatus::First_finished->value;
                         $room->save();
                         return null;
                     }
             }
-        elseif($player->player_order == 2 && $room->status == RoomStatus::First_finished->value)
+        elseif($player->order == 2 && $room->status == RoomStatus::First_finished->value)
             {
                 $this->pvpUpdateStatsService->updateStats('lose', $player, $otherPlayer, $room, $profile);
                 $this->pvpGameHistoryService->createHistory('lose', $profile, $otherPlayer->profile);

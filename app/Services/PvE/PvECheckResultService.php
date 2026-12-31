@@ -29,7 +29,7 @@ class PvECheckResultService
         elseif ($room->maze[$bot->y][$bot->x] != CellType::Exit->value
         && $room->status == RoomStatus::First_finished->value && $room->current_turn == 2)
             {
-                $this->pveUpdateStatsService->updateStats('win', $player, $room, $profilePlayer);
+                $this->pveUpdateStatsService->updateStats('win', $room, $profilePlayer);
 
                 return $answer = ['message' => 'You win!',
                 'room' => $room];
@@ -38,7 +38,7 @@ class PvECheckResultService
         elseif ($room->maze[$bot->y][$bot->x] == CellType::Exit->value 
         && $room->status == RoomStatus::First_finished->value && $room->current_turn == 2)
             {
-                $this->pveUpdateStatsService->updateStats('draw', $player, $room, $profilePlayer);
+                $this->pveUpdateStatsService->updateStats('draw', $room, $profilePlayer);
 
                 return $answer = ['message' => 'Draw',
                 'room' => $room];
@@ -46,7 +46,7 @@ class PvECheckResultService
         elseif($room->maze[$bot->y][$bot->x] == CellType::Exit->value 
         && $room->status != RoomStatus::First_finished->value && $room->current_turn == 2)
             {
-                $this->pveUpdateStatsService->updateStats('lose', $player, $room, $profilePlayer);
+                $this->pveUpdateStatsService->updateStats('lose', $room, $profilePlayer);
                 
                 return $answer = ['message' => 'You lose!',
                 'room' => $room];
@@ -59,7 +59,7 @@ class PvECheckResultService
         if($room->status == RoomStatus::Active->value || 
         $room->status == RoomStatus::First_finished->value)
             {
-                $this->pveUpdateStatsService->updateStats('lose', $player, $room, $profilePlayer);
+                $this->pveUpdateStatsService->updateStats('lose', $room, $profilePlayer);
             }
     }
 }

@@ -12,11 +12,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('room_id')->constrained()->onDelete('cascade');
             $table->foreignId('profile_id')->constrained()->onDelete('cascade');
-            $table->integer('player_order');
+            $table->integer('order');
             $table->integer('x');
             $table->integer('y');
             $table->boolean('is_bot')->default(false);
-            $table->boolean('finished')->default(false);
             $table->timestamps();
         });
     }
