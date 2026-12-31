@@ -16,7 +16,7 @@ class SPCheckResultService
         $this->spUpdateStatsService = $spUpdateStatsService;
     }
 
-    public function checkResultMove(Player $player, Room $room, Profile $profile): array
+    public function checkResultMove(Player $player, Room $room, Profile $profile)
     {
         if($room->maze[$player->y][$player->x] == CellType::Exit->value)
             {

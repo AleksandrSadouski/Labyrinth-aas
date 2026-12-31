@@ -20,7 +20,7 @@ class PvPCheckResultService
         $this->pvpGameHistoryService = $pvpGameHistoryService;
     }
 
-    public function checkResultMove(Player $player, Player $otherPlayer, Room $room, Profile $profile): array
+    public function checkResultMove(Player $player, Player $otherPlayer, Room $room, Profile $profile)
     {
         if($room->maze[$player->y][$player->x] == CellType::Exit->value)
             {

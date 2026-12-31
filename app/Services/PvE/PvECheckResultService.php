@@ -17,7 +17,7 @@ class PvECheckResultService
         $this->pveUpdateStatsService = $pveUpdateStatsService;
     }
 
-    public function checkResultMove(Player $player, Player $bot, Room $room, Profile $profilePlayer): array
+    public function checkResultMove(Player $player, Player $bot, Room $room, Profile $profilePlayer)
     {
         if($room->maze[$player->y][$player->x] == CellType::Exit->value && $room->current_turn == 1)
             {

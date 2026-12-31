@@ -12,7 +12,7 @@ class PvEUpdateStatsService
 
     public function updateStats(string $key, Room $room, Profile $profile): void
     {
-        DB::transaction(function () use ($key, $player, $room, $profile) {
+        DB::transaction(function () use ($key, $room, $profile) {
         switch($key)
         {
             case 'win':
