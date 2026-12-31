@@ -31,8 +31,6 @@ class PvEBotService
         $new_x = $step[1];
         $new_y = $step[0];
 
-        DB::transaction (function() use ($room, $new_x, $new_y, &$answer) {
-
         $player = $room->players->where('order', 1)->first();
 
         if($room->status != RoomStatus::Active->value)
@@ -72,7 +70,6 @@ class PvEBotService
                     $answer = ['message' => 'Move made',
                     'room' => $room];
                 }
-        });
 
         return $answer;
     }
@@ -93,7 +90,7 @@ class PvEBotService
 
     private function getStep(Room $room, Player $bot): array
     {
-        return $this->RandomStep($room, $bot->x, $bot->y);
+        return $this->randomStep($room, $bot->x, $bot->y);
     }
 
     private function randomStep(array $maze, int $now_x, int $now_y): array
